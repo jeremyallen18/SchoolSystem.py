@@ -1,0 +1,27 @@
+<section id="horario" class="content-section {% if active_tab == 'horario' %}active{% endif %}">
+    <h2><i class="fas fa-calendar-alt"></i> Mi Horario</h2>
+    {% if mis_reinscripciones %}
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>Día</th>
+                    <th>Hora Inicio</th>
+                    <th>Hora Fin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in mis_reinscripciones %}
+                <tr>
+                    <td>{{ r.materia }}</td>
+                    <td>{{ r.dia if r.dia else 'N/A' }}</td>
+                    <td>{{ r.hora_inicio if r.hora_inicio else 'N/A' }}</td>
+                    <td>{{ r.hora_fin if r.hora_fin else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No tienes horario registrado.</p>
+    {% endif %}
+</section>

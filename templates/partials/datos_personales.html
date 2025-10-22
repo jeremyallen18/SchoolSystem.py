@@ -1,0 +1,27 @@
+<section id="datos" class="content-section {% if active_tab == 'datos' %}active{% endif %}">
+    <h2><i class="fas fa-user-edit"></i> Mis Datos Personales</h2>
+    <form method="POST" action="{{ url_for('actualizar_datos') }}" class="profile-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nombre">Nombre(s)</label>
+                <input type="text" id="nombre" name="nombre" value="{{ datos_estudiante.nombre }}">
+            </div>
+            <div class="form-group">
+                <label for="matricula">Matrícula</label>
+                <input type="text" id="matricula" name="matricula" value="{{ datos_estudiante.matricula }}" readonly>
+            </div>
+            <div class="form-group">
+                <label for="correo">Correo electrónico</label>
+                <input type="email" id="correo" name="correo" value="{{ datos_estudiante.correo }}">
+            </div>
+            <div class="form-group">
+                <label for="carrera">Carrera</label>
+                <input type="text" id="carrera" name="carrera" value="{{ datos_estudiante.carrera }}">
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="reset" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</section>

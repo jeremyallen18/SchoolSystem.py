@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Materias</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='materias.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-book"></i> Gestión de Materias</h1>
+                <a href="{{ url_for('dashboard_admin') }}" class="home-button">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="form-section">
+                <h2>Agregar Nueva Materia</h2>
+                <form action="/materias/agregar" method="post" class="materia-form">
+                    <div class="form-grid">
+                        <!-- Nombre de la materia -->
+                        <div class="input-group">
+                            <label for="nombre"><i class="fas fa-book"></i> Nombre de la materia</label>
+                            <input type="text" id="nombre" name="nombre" placeholder="Ej: Matemáticas Avanzadas"
+                                required>
+                        </div>
+
+                        <!-- Clave de la materia -->
+                        <div class="input-group">
+                            <label for="clave"><i class="fas fa-key"></i> Clave</label>
+                            <input type="text" id="clave" name="clave" placeholder="Ej: MAT-202" required>
+                        </div>
+
+                        <!-- Semestre -->
+                        <div class="input-group">
+                            <label for="semestre"><i class="fas fa-calendar-alt"></i> Semestre</label>
+                            <select id="semestre" name="semestre" required>
+                                <option value="" disabled selected>Selecciona un semestre</option>
+                                {% for s in range(1, 13) %}
+                                <option value="{{ s }}">{{ s }}° Semestre</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Materia seriada -->
+                        <div class="input-group">
+                            <label for="seriacion"><i class="fas fa-link"></i> Materia seriada (opcional)</label>
+                            <select id="seriacion" name="seriacion">
+                                <option value="">Ninguna</option>
+                                {% for mat in materias %}
+                                <option value="{{ mat.id }}">{{ mat.nombre }} ({{ mat.semestre }}° Semestre)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-plus-circle"></i> Agregar Materia
+                    </button>
+                </form>
+            </section>
+
+            <section class="list-section">
+                <h2>Lista de Materias Registradas</h2>
+
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search" placeholder="Buscar materia...">
+                </div>
+
+                <div class="table-container">
+                    <table class="materias-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Clave</th>
+                                <th>Semestre</th>
+                                <th>Seriada</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for materia in materias %}
+                            <tr>
+                                <td>{{ materia.nombre }}</td>
+                                <td>{{ materia.clave }}</td>
+                                <td>{{ materia.semestre }}°</td>
+                                <td>
+                                    {% if materia.materia_previa_id %}
+                                    Sí ({{ materia.materia_previa_nombre }})
+                                    {% else %}
+                                    No
+                                    {% endif %}
+                                </td>
+                                <td class="actions">
+                                    <button class="edit-btn"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-info">
+                    <p>Mostrando <span>{{ materias|length }}</span> materias registradas</p>
+                </div>
+            </section>
+
+            <script>
+                // Búsqueda en tiempo real
+                document.getElementById('search').addEventListener('input', function () {
+                    const searchText = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('.materias-table tbody tr');
+
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchText) ? '' : 'none';
+                    });
+                });
+            </script>
+
+</body>
+
+</html>

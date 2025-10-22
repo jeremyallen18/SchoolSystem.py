@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Reinscripciones</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='reinscripcion_admin.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Administrar Reinscripciones</h1>
+            </div>
+            <a href="{{ url_for('dashboard_admin') }}" class="back-button">Volver al Panel</a>
+        </header>
+
+        <main>
+            <div class="admin-panel">
+                <h2>Estado de las Reinscripciones</h2>
+                
+                <!-- Resumen del estado actual -->
+                <div class="status-summary">
+                    <div class="status-card {{ 'todos' if estado and tipo_semestre == 'todos' else 'ninguno' if not estado else 'pares' if tipo_semestre == 'pares' else 'impares' }}">
+                        <h3>Estado Actual</h3>
+                        <div class="status">
+                            {% if estado %}
+                                {{ 'TODOS' if tipo_semestre == 'todos' else 'PARES' if tipo_semestre == 'pares' else 'IMPARES' }}
+                            {% else %}
+                                INACTIVAS
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="status-card pares">
+                        <h3>Semestres Pares</h3>
+                        <div class="status">{{ 'ACTIVAS' if estado and (tipo_semestre == 'todos' or tipo_semestre == 'pares') else 'INACTIVAS' }}</div>
+                    </div>
+                    
+                    <div class="status-card impares">
+                        <h3>Semestres Impares</h3>
+                        <div class="status">{{ 'ACTIVAS' if estado and (tipo_semestre == 'todos' or tipo_semestre == 'impares') else 'INACTIVAS' }}</div>
+                    </div>
+                </div>
+                
+                <!-- Configuración actual -->
+                <div class="current-config">
+                    <h3><i class="fas fa-cog"></i> Configuración Actual</h3>
+                    <p>
+                        {% if estado %}
+                            Las reinscripciones están <strong>ACTIVAS</strong> para 
+                            <strong>
+                                {% if tipo_semestre == 'todos' %}
+                                    TODOS los semestres
+                                {% elif tipo_semestre == 'pares' %}
+                                    semestres PARES (2, 4, 6, 8)
+                                {% else %}
+                                    semestres IMPARES (1, 3, 5, 7, 9)
+                                {% endif %}
+                            </strong>
+                        {% else %}
+                            Las reinscripciones están <strong>INACTIVAS</strong> para todos los semestres.
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <form method="POST">
+                    <div class="semester-controls">
+                        <h3>Configurar Reinscripciones</h3>
+                        
+                        <div class="form-group">
+                            <label>Estado general:</label>
+                            <div class="radio-group">
+                                <label>
+                                    <input type="radio" name="estado" value="1" {{ 'checked' if estado }} onchange="toggleSemesterOptions(true)">
+                                    Activar reinscripciones
+                                </label>
+                                <label>
+                                    <input type="radio" name="estado" value="0" {{ 'checked' if not estado }} onchange="toggleSemesterOptions(false)">
+                                    Desactivar reinscripciones
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="semester-type-control" style="{{ 'display: block;' if estado else 'display: none;' }}">
+                            <label>Tipo de semestres:</label>
+                            <div class="semester-options">
+                                <div class="semester-option">
+                                    <input type="radio" name="tipo_semestre" value="todos" id="todos" {{ 'checked' if tipo_semestre == 'todos' }}>
+                                    <label for="todos">
+                                        <i class="fas fa-globe"></i><br>
+                                        Todos los semestres
+                                    </label>
+                                </div>
+                                <div class="semester-option">
+                                    <input type="radio" name="tipo_semestre" value="pares" id="pares" {{ 'checked' if tipo_semestre == 'pares' }}>
+                                    <label for="pares">
+                                        <i class="fas fa-venus"></i><br>
+                                        Semestres Pares (2, 4, 6, 8)
+                                    </label>
+                                </div>
+                                <div class="semester-option">
+                                    <input type="radio" name="tipo_semestre" value="impares" id="impares" {{ 'checked' if tipo_semestre == 'impares' }}>
+                                    <label for="impares">
+                                        <i class="fas fa-mars"></i><br>
+                                        Semestres Impares (1, 3, 5, 7, 9)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Visualización de semestres -->
+                            <div class="semester-list">
+                                {% for semestre in range(1, 10) %}
+                                    <div class="semester-item 
+                                        {% if estado %} 
+                                            {% if tipo_semestre == 'todos' or 
+                                                  (tipo_semestre == 'pares' and semestre % 2 == 0) or 
+                                                  (tipo_semestre == 'impares' and semestre % 2 == 1) %}
+                                                active
+                                            {% else %}
+                                                inactive
+                                            {% endif %}
+                                        {% else %}
+                                            inactive
+                                        {% endif %}">
+                                        Semestre {{ semestre }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar Configuración
+                    </button>
+                </form>
+                
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for message in messages %}
+                                <div class="flash-message">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSemesterOptions(active) {
+            const semesterControl = document.getElementById('semester-type-control');
+            if (active) {
+                semesterControl.style.display = 'block';
+            } else {
+                semesterControl.style.display = 'none';
+            }
+        }
+        
+        // Actualizar visualización cuando cambia el tipo de semestre
+        document.querySelectorAll('input[name="tipo_semestre"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Esta función recargaría la página o actualizaría la vista
+                // En una implementación real, podrías usar AJAX para una actualización más suave
+                document.querySelector('form').submit();
+            });
+        });
+        
+        // También podemos hacer que los cambios se reflejen sin recargar la página
+        document.querySelectorAll('input[name="tipo_semestre"], input[name="estado"]').forEach(input => {
+            input.addEventListener('change', updateSemesterView);
+        });
+        
+        function updateSemesterView() {
+            const estado = document.querySelector('input[name="estado"]:checked').value === '1';
+            const tipoSemestre = document.querySelector('input[name="tipo_semestre"]:checked') ? 
+                                document.querySelector('input[name="tipo_semestre"]:checked').value : 'todos';
+            
+            // Actualizar los semestres visualmente
+            const semesterItems = document.querySelectorAll('.semester-item');
+            semesterItems.forEach(item => {
+                const semestre = parseInt(item.textContent.replace('Semestre ', ''));
+                
+                if (!estado) {
+                    item.classList.remove('active');
+                    item.classList.add('inactive');
+                } else {
+                    if (tipoSemestre === 'todos' || 
+                        (tipoSemestre === 'pares' && semestre % 2 === 0) || 
+                        (tipoSemestre === 'impares' && semestre % 2 === 1)) {
+                        item.classList.remove('inactive');
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                        item.classList.add('inactive');
+                    }
+                }
+            });
+            
+            // Actualizar el resumen
+            updateStatusSummary(estado, tipoSemestre);
+        }
+        
+        function updateStatusSummary(estado, tipoSemestre) {
+            // Esta función actualizaría el resumen sin recargar la página
+            // En una implementación completa, actualizarías los textos y clases aquí
+        }
+        
+        // Inicializar la vista
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSemesterView();
+        });
+    </script>
+</body>
+</html>

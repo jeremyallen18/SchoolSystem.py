@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Horarios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='horarios.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-clock"></i> Gestión de Horarios</h1>
+                <a href="{{ url_for('dashboard_admin') }}" class="home-button">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="form-section">
+                <h2>Agregar Nuevo Horario</h2>
+                <form action="/horarios/agregar" method="post" class="horario-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="materia_id"><i class="fas fa-book"></i> Materia</label>
+                            <select id="materia_id" name="materia_id" required>
+                                <option value="">Seleccione una materia</option>
+                                {% for materia in materias %}
+                                <option value="{{ materia.id }}">{{ materia.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="profesor_id"><i class="fas fa-chalkboard-teacher"></i> Profesor</label>
+                            <select id="profesor_id" name="profesor_id" required>
+                                <option value="">Seleccione un profesor</option>
+                                {% for profe in profesores %}
+                                <option value="{{ profe.id }}">{{ profe.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="dia_semana"><i class="fas fa-calendar-day"></i> Día de la semana</label>
+                            <select id="dia_semana" name="dia_semana" required>
+                                <option value="">Seleccione un día</option>
+                                <option value="Lunes">Lunes</option>
+                                <option value="Martes">Martes</option>
+                                <option value="Miércoles">Miércoles</option>
+                                <option value="Jueves">Jueves</option>
+                                <option value="Viernes">Viernes</option>
+                                <option value="Sábado">Sábado</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="hora_inicio"><i class="fas fa-play-circle"></i> Hora de inicio</label>
+                            <input type="time" id="hora_inicio" name="hora_inicio" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="hora_fin"><i class="fas fa-stop-circle"></i> Hora de fin</label>
+                            <input type="time" id="hora_fin" name="hora_fin" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-plus-circle"></i> Agregar Horario
+                    </button>
+                </form>
+            </section>
+
+            <section class="list-section">
+                <h2>Lista de Horarios Registrados</h2>
+
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label for="filter-day"><i class="fas fa-filter"></i> Filtrar por día:</label>
+                        <select id="filter-day">
+                            <option value="">Todos los días</option>
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                        </select>
+                    </div>
+
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search" placeholder="Buscar horario...">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="horarios-table">
+                        <thead>
+                            <tr>
+                                <th>Materia</th>
+                                <th>Profesor</th>
+                                <th>Día</th>
+                                <th>Horario</th>
+                                <th>Duración</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in horarios %}
+                            <tr>
+                                <td>{{ h.materia }}</td>
+                                <td>{{ h.profesor }}</td>
+                                <td>{{ h.dia_semana }}</td>
+                                <td>
+                                    {% if h.hora_inicio is string %}
+                                    {{ h.hora_inicio_str }} - {{ h.hora_fin_str }}
+                                    {% else %}
+                                    {{ h.hora_inicio_str }} - {{ h.hora_fin_str }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if h.hora_inicio is string %}
+                                    {% set inicio = h.hora_inicio.split(':') %}
+                                    {% set fin = h.hora_fin.split(':') %}
+                                    {% set horas = fin[0] | int - inicio[0] | int %}
+                                    {% set minutos = fin[1] | int - inicio[1] | int %}
+                                    {% if minutos < 0 %} {% set horas=horas - 1 %} {% set minutos=minutos + 60 %} {%
+                                        endif %} {{ horas }}h {{ minutos }}m {% else %} {% set duracion=(h.hora_fin -
+                                        h.hora_inicio) %} {% set horas=duracion.seconds // 3600 %} {% set
+                                        minutos=(duracion.seconds % 3600) // 60 %} {{ horas }}h {{ minutos }}m {% endif
+                                        %} </td>
+                                <td class="actions">
+                                    <button class="edit-btn"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-info">
+                    <p>Mostrando <span>{{ horarios|length }}</span> horarios registrados</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Búsqueda en tiempo real
+        document.getElementById('search').addEventListener('input', function () {
+            const searchText = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.horarios-table tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        });
+
+        // Filtrado por día
+        document.getElementById('filter-day').addEventListener('change', function () {
+            const selectedDay = this.value;
+            const rows = document.querySelectorAll('.horarios-table tbody tr');
+
+            rows.forEach(row => {
+                const dayCell = row.cells[2].textContent;
+                if (!selectedDay || dayCell === selectedDay) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

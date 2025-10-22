@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Escolar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h1>Sistema Escolar</h1>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </a>
+            </div>
+            <p>Gestión integral de instituciones educativas</p>
+        </header>
+
+        <main class="dashboard">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h2>Gestión de Alumnos</h2>
+                <p>Administra la información de los estudiantes</p>
+                <a href="/alumnos" class="card-button">Acceder</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <h2>Reinscripciones</h2>
+                <p>Proceso de reinscripción para el próximo ciclo</p>
+                <a href="{{ url_for('admin_reinscripciones') }}" class="card-button">Acceder</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h2>Registro de Profesores</h2>
+                <p>Gestiona el personal docente</p>
+                <a href="/profesores" class="card-button">Acceder</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h2>Registro de Materias</h2>
+                <p>Administra el plan de estudios</p>
+                <a href="/materias" class="card-button">Acceder</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h2>Registro de Horarios</h2>
+                <p>Configura los horarios de clases</p>
+                <a href="/horarios" class="card-button">Acceder</a>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; Este es un sistema para el tec xd 2025</p>
+        </footer>
+    </div>
+</body>
+
+</html>

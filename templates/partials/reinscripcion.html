@@ -1,0 +1,414 @@
+<section id="reinscripcion" class="content-section {% if active_tab == 'reinscripcion' %}active{% endif %}">
+    <h2><i class="fas fa-clipboard-list"></i> Mis Reinscripciones</h2>
+
+    {% if reinscripciones_activas %}
+        <div class="status-info">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Reinscripciones activas</strong>
+                    <p>Para semestres: 
+                        {% if config_reinscripciones.tipo_semestre == 'todos' %}
+                            <span class="badge todos">TODOS</span>
+                        {% elif config_reinscripciones.tipo_semestre == 'pares' %}
+                            <span class="badge pares">PARES (2, 4, 6, 8)</span>
+                        {% else %}
+                            <span class="badge impares">IMPARES (1, 3, 5, 7, 9)</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('agregar_reinscripcion_alumno') }}" class="reinscripcion-form">
+            <div class="form-grid">
+                <!-- Selección de semestre -->
+                <div class="input-group">
+                    <label for="semestre">
+                        <i class="fas fa-layer-group"></i> Selecciona semestre:
+                    </label>
+                    <select name="semestre" id="semestre" required class="form-select">
+                        <option value="" disabled selected>-- Elige un semestre --</option>
+                        {% for s in semestres_disponibles %}
+                            <option value="{{ s }}" 
+                                {% if config_reinscripciones.tipo_semestre == 'pares' and s % 2 != 0 %}disabled{% endif %}
+                                {% if config_reinscripciones.tipo_semestre == 'impares' and s % 2 == 0 %}disabled{% endif %}>
+                                {{ s }}° Semestre
+                                {% if config_reinscripciones.tipo_semestre == 'pares' and s % 2 != 0 %}
+                                    <span class="option-disabled">(No disponible)</span>
+                                {% elif config_reinscripciones.tipo_semestre == 'impares' and s % 2 == 0 %}
+                                    <span class="option-disabled">(No disponible)</span>
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-help">
+                        {% if config_reinscripciones.tipo_semestre == 'pares' %}
+                            Solo disponibles semestres pares
+                        {% elif config_reinscripciones.tipo_semestre == 'impares' %}
+                            Solo disponibles semestres impares
+                        {% else %}
+                            Todos los semestres disponibles
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Selección de materia según semestre -->
+                <div class="input-group">
+                    <label for="materia_id">
+                        <i class="fas fa-book"></i> Selecciona materia:
+                    </label>
+                    <select name="materia_id" id="materia_id" required class="form-select" disabled>
+                        <option value="" disabled selected>-- Elige un semestre primero --</option>
+                        {% for materia in materias_disponibles %}
+                            <option value="{{ materia.id }}" 
+                                    data-semestre="{{ materia.semestre }}"
+                                    {% if config_reinscripciones.tipo_semestre == 'pares' and materia.semestre % 2 != 0 %}disabled{% endif %}
+                                    {% if config_reinscripciones.tipo_semestre == 'impares' and materia.semestre % 2 == 0 %}disabled{% endif %}>
+                                {{ materia.nombre }} ({{ materia.semestre }}° Semestre)
+                                {% if materia.seriada %}
+                                    <span class="seriada-badge">Seriada</span>
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-help">
+                        Las materias se filtran según el semestre seleccionado
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="periodo">
+                        <i class="fas fa-calendar-alt"></i> Periodo:
+                    </label>
+                    <input type="text" name="periodo" id="periodo" 
+                           placeholder="Ej: 2025-2" 
+                           value="{{ periodo_actual }}" 
+                           required 
+                           class="form-input">
+                    <div class="form-help">
+                        Formato: Año-Periodo (Ej: 2025-1 para enero-junio 2025)
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">
+                <i class="fas fa-check-circle"></i> Realizar reinscripción
+            </button>
+        </form>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong>Período de reinscripciones cerrado</strong>
+                <p>El período de reinscripciones está actualmente <b>inactivo</b>. Por favor, intenta más tarde o contacta con la administración.</p>
+                {% if config_reinscripciones.tipo_semestre %}
+                    <p class="small">Configuración actual: 
+                        {% if config_reinscripciones.tipo_semestre == 'todos' %}
+                            Todos los semestres (inactivo)
+                        {% elif config_reinscripciones.tipo_semestre == 'pares' %}
+                            Semestres pares (inactivo)
+                        {% else %}
+                            Semestres impares (inactivo)
+                        {% endif %}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if mis_reinscripciones %}
+        <div class="reinscripciones-list">
+            <h3><i class="fas fa-list-check"></i> Mis Reinscripciones Actuales</h3>
+            <div class="reinscripciones-grid">
+                {% for r in mis_reinscripciones %}
+                    <div class="reinscripcion-card {% if r.seriada %}seriada{% endif %}">
+                        <div class="reinscripcion-header">
+                            <h4>{{ r.materia }}</h4>
+                            <span class="semestre-badge {% if r.semestre % 2 == 0 %}par{% else %}impar{% endif %}">
+                                {{ r.semestre }}° Semestre
+                            </span>
+                        </div>
+                        <div class="reinscripcion-details">
+                            <p><strong>Periodo:</strong> {{ r.periodo }}</p>
+                            <p><strong>Fecha:</strong> {{ r.fecha.strftime('%d/%m/%Y') if r.fecha else 'N/A' }}</p>
+                            {% if r.seriada %}
+                                <p class="seriada-info"><i class="fas fa-link"></i> Materia seriada</p>
+                            {% endif %}
+                        </div>
+                        <div class="reinscripcion-status {% if r.estado == 'aprobada' %}aprobada{% elif r.estado == 'pendiente' %}pendiente{% else %}rechazada{% endif %}">
+                            {{ r.estado|title }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No tienes reinscripciones registradas</h3>
+            <p>Cuando realices reinscripciones, aparecerán listadas aquí.</p>
+        </div>
+    {% endif %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const semestreSelect = document.getElementById('semestre');
+            const materiaSelect = document.getElementById('materia_id');
+
+            // Filtrar materias según semestre seleccionado
+            semestreSelect.addEventListener('change', function() {
+                const semestreElegido = this.value;
+                const opciones = materiaSelect.querySelectorAll('option');
+                
+                // Habilitar el select de materias
+                materiaSelect.disabled = !semestreElegido;
+
+                opciones.forEach(option => {
+                    if(option.value === "") return; // ignorar placeholder
+                    
+                    if(option.dataset.semestre === semestreElegido) {
+                        option.style.display = 'block';
+                        // Remover disabled temporal si coincide con el filtro
+                        option.disabled = false;
+                    } else {
+                        option.style.display = 'none';
+                        option.disabled = true;
+                    }
+                });
+
+                // Resetear selección de materia al cambiar semestre
+                materiaSelect.value = "";
+            });
+
+            // Mostrar u ocultar opciones basadas en la configuración actual
+            function updateSemesterOptions() {
+                const opciones = semestreSelect.querySelectorAll('option');
+                opciones.forEach(option => {
+                    if(option.value === "") return;
+                    
+                    const semestre = parseInt(option.value);
+                    const tipoSemestre = "{{ config_reinscripciones.tipo_semestre }}";
+                    
+                    if(tipoSemestre === 'pares' && semestre % 2 !== 0) {
+                        option.disabled = true;
+                        option.style.opacity = '0.5';
+                    } else if(tipoSemestre === 'impares' && semestre % 2 === 0) {
+                        option.disabled = true;
+                        option.style.opacity = '0.5';
+                    } else {
+                        option.disabled = false;
+                        option.style.opacity = '1';
+                    }
+                });
+            }
+
+            // Inicializar
+            updateSemesterOptions();
+        });
+    </script>
+
+    <style>
+        .reinscripcion-form {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e9ecef;
+        }
+
+        .form-select, .form-input {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+
+        .form-select option {
+            background: #2d3748;
+            color: white;
+            padding: 10px;
+        }
+
+        .form-select option:disabled {
+            color: #718096;
+            background: #4a5568;
+        }
+
+        .form-help {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            border-left-color: #4cc9f0;
+        }
+
+        .alert-warning {
+            border-left-color: #fbbf24;
+        }
+
+        .alert i {
+            font-size: 1.5rem;
+            margin-top: 2px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge.todos { background: #4CAF50; color: white; }
+        .badge.pares { background: #4a6cf7; color: white; }
+        .badge.impares { background: #fc5c7d; color: white; }
+
+        .reinscripciones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .reinscripcion-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .reinscripcion-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .reinscripcion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .reinscripcion-header h4 {
+            margin: 0;
+            color: #4cc9f0;
+            font-size: 1.1rem;
+        }
+
+        .semestre-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .semestre-badge.par { background: #4a6cf7; color: white; }
+        .semestre-badge.impar { background: #fc5c7d; color: white; }
+
+        .reinscripcion-details p {
+            margin: 5px 0;
+            color: #cbd5e0;
+        }
+
+        .reinscripcion-status {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .reinscripcion-status.aprobada { background: #4CAF50; color: white; }
+        .reinscripcion-status.pendiente { background: #ff9800; color: white; }
+        .reinscripcion-status.rechazada { background: #f44336; color: white; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .seriada-badge {
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .option-disabled {
+            color: #f56565;
+            font-style: italic;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .reinscripciones-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .reinscripcion-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</section>

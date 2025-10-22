@@ -1,0 +1,39 @@
+<section id="credencial" class="content-section {% if active_tab == 'credencial' %}active{% endif %}">
+    <h2><i class="fas fa-id-card"></i> Mi Credencial Digital</h2>
+    <div class="credential-card">
+        <div class="credential-header">
+            <h3>{{ sistema_universitario.nombre if sistema_universitario else 'Universidad Ejemplo' }}</h3>
+            <div class="student-info">
+                <p class="student-name">{{ datos_estudiante.nombre }}</p>
+                <p class="student-id">ID: {{ datos_estudiante.matricula }}</p>
+                <p class="student-career">{{ datos_estudiante.carrera }}</p>
+                <p class="student-semester">Semestre: {{ datos_estudiante.semestre }}</p>
+                <p class="student-status">
+                    Estatus: 
+                    <span class="status-indicator {{ 'active' if datos_estudiante.estatus == 'Activo' else 'inactive' }}">
+                        {{ datos_estudiante.estatus }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <div class="credential-footer">
+            <div class="barcode">
+                {% if datos_estudiante.matricula %}
+                    <img src="{{ url_for('generar_codigo_barras', matricula=datos_estudiante.matricula) }}" alt="Código de barras">
+                {% else %}
+                    <img src="{{ url_for('static', filename='images/codigo_barras_placeholder.png') }}" alt="Código de barras">
+                {% endif %}
+            </div>
+            <div class="qr-code">
+                {% if datos_estudiante.matricula and datos_estudiante.nombre %}
+                    <img src="{{ url_for('generar_qr', matricula=datos_estudiante.matricula, nombre=datos_estudiante.nombre) }}" alt="Código QR">
+                {% else %}
+                    <img src="{{ url_for('static', filename='images/qr_placeholder.png') }}" alt="Código QR">
+                {% endif %}
+            </div>
+            <p>Válida hasta: {{ datos_estudiante.vigencia_credencial }}</p>
+            <p>Emitida el: {{ datos_estudiante.fecha_emision }}</p>
+        </div>
+    </div>
+</section>

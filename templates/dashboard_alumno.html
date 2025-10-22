@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Estudiantil</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard_alumno.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    {% include 'partials/header.html' %}
+    <div class="dashboard-container">
+        {% include 'partials/sidebar.html' %}
+        <main class="main-content">
+            {% include 'partials/reinscripcion.html' %}
+            {% include 'partials/horario.html' %}
+            {% include 'partials/datos_personales.html' %}
+            {% include 'partials/credencial.html' %}
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    contentSections.forEach(s => s.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelector(this.getAttribute('href')).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

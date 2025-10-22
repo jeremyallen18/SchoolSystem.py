@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alumnos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='alumnos.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-user-graduate"></i> Gestión de Alumnos</h1>
+                <a href="{{ url_for('dashboard_admin') }}" class="home-button">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="form-section">
+                <h2>Agregar Nuevo Alumno</h2>
+                <form action="/alumnos/agregar" method="post" class="alumno-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="nombre"><i class="fas fa-user"></i> Nombre completo</label>
+                            <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez García" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="carrera"><i class="fas fa-graduation-cap"></i> Carrera</label>
+                            <input type="text" id="carrera" name="carrera" placeholder="Ej: Ingeniería en Sistemas"
+                                required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="matricula"><i class="fas fa-id-card"></i> Matrícula</label>
+                            <input type="text" id="matricula" name="matricula" placeholder="Ej: A12345678" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="correo"><i class="fas fa-envelope"></i> Correo electrónico</label>
+                            <input type="email" id="correo" name="correo" placeholder="Ej: juan.perez@ejemplo.com"
+                                required>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-plus-circle"></i> Agregar Alumno
+                    </button>
+                </form>
+            </section>
+
+            <section class="list-section">
+                <h2>Lista de Alumnos Registrados</h2>
+
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search" placeholder="Buscar alumno...">
+                </div>
+
+                <div class="table-container">
+                    <table class="alumnos-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Carrera</th>
+                                <th>Matrícula</th>
+                                <th>Correo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alumno in alumnos %}
+                            <tr>
+                                <td>{{ alumno.nombre }}</td>
+                                <td>{{ alumno.carrera }}</td>
+                                <td>{{ alumno.matricula }}</td>
+                                <td>{{ alumno.correo }}</td>
+                                <td class="actions">
+                                    <button class="edit-btn" onclick="editarAlumno({{ alumno.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="delete-btn" onclick="eliminarAlumno({{ alumno.id }})">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-info">
+                    <p>Mostrando <span>{{ alumnos|length }}</span> alumnos registrados</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal para editar alumno -->
+    <div id="modal-editar" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Editar Alumno</h2>
+            <form id="form-editar" method="post">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="input-group">
+                    <label for="edit-nombre"><i class="fas fa-user"></i> Nombre completo</label>
+                    <input type="text" id="edit-nombre" name="nombre" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-carrera"><i class="fas fa-graduation-cap"></i> Carrera</label>
+                    <input type="text" id="edit-carrera" name="carrera" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-matricula"><i class="fas fa-id-card"></i> Matrícula</label>
+                    <input type="text" id="edit-matricula" name="matricula" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-correo"><i class="fas fa-envelope"></i> Correo electrónico</label>
+                    <input type="email" id="edit-correo" name="correo" required>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Búsqueda en tiempo real
+        document.getElementById('search').addEventListener('input', function () {
+            const searchText = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.alumnos-table tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        });
+
+        // Funciones para editar y eliminar
+        function editarAlumno(id) {
+            // Obtener datos del alumno (en una implementación real, harías una petición al servidor)
+            // Por ahora, simulamos obteniendo los datos de la fila
+            const row = document.querySelector(`button[onclick="editarAlumno(${id})"]`).closest('tr');
+            const cells = row.querySelectorAll('td');
+            
+            // Llenar el formulario de edición
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-nombre').value = cells[0].textContent;
+            document.getElementById('edit-carrera').value = cells[1].textContent;
+            document.getElementById('edit-matricula').value = cells[2].textContent;
+            document.getElementById('edit-correo').value = cells[3].textContent;
+            
+            // Mostrar el modal
+            document.getElementById('modal-editar').style.display = 'block';
+        }
+
+        function eliminarAlumno(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar este alumno?')) {
+                // Enviar petición para eliminar
+                fetch(`/alumnos/eliminar/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Recargar la página para ver los cambios
+                        location.reload();
+                    } else {
+                        alert('Error al eliminar el alumno');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al eliminar el alumno');
+                });
+            }
+        }
+
+        // Cerrar modal al hacer clic en la X
+        document.querySelector('.close').addEventListener('click', function() {
+            document.getElementById('modal-editar').style.display = 'none';
+        });
+
+        // Cerrar modal al hacer clic fuera del contenido
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal-editar');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Manejar el envío del formulario de edición
+        document.getElementById('form-editar').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('/alumnos/editar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Cerrar modal y recargar
+                    document.getElementById('modal-editar').style.display = 'none';
+                    location.reload();
+                } else {
+                    alert('Error al editar el alumno');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al editar el alumno');
+            });
+        });
+    </script>
+</body>
+
+</html>
